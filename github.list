@@ -1,0 +1,339 @@
+# ============================================================
+#  GitHub 规则集 (Surge RULE-SET)
+#  文件名: github.list
+#  目标: 全覆盖 GitHub 及其附属服务, 防止直连泄漏
+#  生成日期: 2026-12-23
+#  最近维护: 2026-12-27
+#  数据来源: GitHub 官方 api.github.com/meta (2026-12-27 获取) + 官方域名清单
+#  规则数: 283 (DOMAIN-SUFFIX 35、DOMAIN 12、DOMAIN-KEYWORD 2、
+#           IP-CIDR 227、IP-CIDR6 6、IP-ASN 1)
+# ------------------------------------------------------------
+#  用法 (在 Surge [Rule] 中引用, 策略名按需替换):
+#    RULE-SET,https://raw.githubusercontent.com/.../github.list,PROXY
+#  或本地:
+#    RULE-SET,github.list,PROXY
+#  说明:
+#   - DOMAIN-SUFFIX 覆盖主域及全部子域 (含 raw/avatars/objects 等)
+#   - DOMAIN-KEYWORD,github 兜底匹配任何含 "github" 的域名 (含 S3 资产桶)
+#   - IP-CIDR / IP-CIDR6 使用 no-resolve, 仅匹配直连 IP, 不触发 DNS
+#   - IP-ASN,36459 (no-resolve) 覆盖 GitHub 自有 AS 的全部地址
+#   - IP 段已按官方 meta 收录 hooks / web / shared_ingress / api / git /
+#     github_enterprise_importer / packages / pages / importer / copilot
+#   - 已补全官方列出的 Copilot / Packages / Codespaces / Actions 产物存储域名;
+#     其中 Codespaces 依赖的 microsoft.com / windows.net 等为共享基础架构,
+#     范围较宽, 如另有 Microsoft/Azure 规则集可自行裁剪
+#   - actions / actions_macos / codespaces 的 IP 段属于 GitHub 侧执行环境/出站
+#     的 Azure 大段网段, 不用于访问 GitHub, 且会误伤其它 Azure 服务, 故不纳入;
+#     其访问域名已由上方域名规则覆盖
+# ============================================================
+
+# ---------- 核心主域与子域 ----------
+DOMAIN-SUFFIX,github.com
+DOMAIN-SUFFIX,github.io
+DOMAIN-SUFFIX,githubusercontent.com
+DOMAIN-SUFFIX,githubassets.com
+DOMAIN-SUFFIX,githubapp.com
+DOMAIN-SUFFIX,githubcopilot.com
+DOMAIN-SUFFIX,github.dev
+DOMAIN-SUFFIX,githubpreview.dev
+DOMAIN-SUFFIX,githubnext.com
+DOMAIN-SUFFIX,github.blog
+DOMAIN-SUFFIX,github.community
+DOMAIN-SUFFIX,githubstatus.com
+DOMAIN-SUFFIX,githubuniverse.com
+DOMAIN-SUFFIX,githubhackathon.com
+
+# ---------- 容器 / 包注册表 / 短链 ----------
+DOMAIN-SUFFIX,ghcr.io
+DOMAIN-SUFFIX,git.io
+
+# ---------- GitHub 旗下项目与品牌 ----------
+DOMAIN-SUFFIX,atom.io
+DOMAIN-SUFFIX,dependabot.com
+DOMAIN-SUFFIX,myoctocat.com
+DOMAIN-SUFFIX,opensource.guide
+DOMAIN-SUFFIX,repo.new
+DOMAIN-SUFFIX,thegithubshop.com
+
+# ---------- CDN / Fastly 映射 ----------
+DOMAIN-SUFFIX,github.map.fastly.net
+DOMAIN-SUFFIX,github.global.ssl.fastly.net
+DOMAIN-SUFFIX,github-atom-io-herokuapp-com.freetls.fastly.net
+
+# ---------- 历史 S3 资产桶 (Release / 用户附件 / 仓库文件) ----------
+DOMAIN-SUFFIX,github-cloud.s3.amazonaws.com
+DOMAIN-SUFFIX,github-production-release-asset-2e65be.s3.amazonaws.com
+DOMAIN-SUFFIX,github-production-user-asset-6210df.s3.amazonaws.com
+DOMAIN-SUFFIX,github-production-repository-file-5c1aeb.s3.amazonaws.com
+
+# ---------- Codespaces 依赖（官方 meta domains.codespaces） ----------
+# 注: 以下为共享基础架构域名, 范围较宽; 若另有 Microsoft/Azure 规则集可自行裁剪
+DOMAIN-SUFFIX,azureedge.net
+DOMAIN-SUFFIX,microsoft.com
+DOMAIN-SUFFIX,msecnd.net
+DOMAIN-SUFFIX,visualstudio.com
+DOMAIN-SUFFIX,vscode-webview.net
+DOMAIN-SUFFIX,windows.net
+
+# ---------- Copilot 额外依赖（官方 meta domains.copilot） ----------
+DOMAIN,default.exp-tas.com
+DOMAIN,production-copilot-host.webpubsub.azure.com
+DOMAIN,production-copilot-host-centralus.webpubsub.azure.com
+DOMAIN,production-copilot-host-centralus-02.webpubsub.azure.com
+DOMAIN,production-copilot-host-westus.webpubsub.azure.com
+DOMAIN,production-copilot-host-westus3.webpubsub.azure.com
+DOMAIN,production-copilot-host-eastasia.webpubsub.azure.com
+DOMAIN,production-copilot-host-austriaeast.webpubsub.azure.com
+
+# ---------- Packages 额外依赖（官方 meta domains.packages） ----------
+DOMAIN,mavenregistryv2prod.blob.core.windows.net
+DOMAIN,npmregistryv2prod.blob.core.windows.net
+DOMAIN,nugetregistryv2prod.blob.core.windows.net
+DOMAIN,rubygemsregistryv2prod.blob.core.windows.net
+
+# ---------- Actions 产物/日志存储（官方 meta domains.actions / actions_inbound） ----------
+DOMAIN-KEYWORD,productionresultssa
+
+# ---------- 兜底: 任何含 github 的域名 (防新增子域/桶泄漏) ----------
+DOMAIN-KEYWORD,github
+
+# ---------- IP-ASN · GitHub 自有 ASN（no-resolve） ----------
+IP-ASN,36459,no-resolve
+
+# ---------- IP-CIDR / IP-CIDR6 · 官方 api.github.com/meta（2026-12-27 获取，no-resolve） ----------
+# 收录 hooks / web / shared_ingress / api / git / github_enterprise_importer /
+# packages / pages / importer / copilot；不含 actions / actions_macos / codespaces 的
+# GitHub 侧执行环境出站网段（避免误伤其它 Azure 服务）。
+IP-CIDR,4.149.56.144/28,no-resolve
+IP-CIDR,4.149.173.80/28,no-resolve
+IP-CIDR,4.158.254.48/28,no-resolve
+IP-CIDR,4.159.108.160/28,no-resolve
+IP-CIDR,4.159.197.192/28,no-resolve
+IP-CIDR,4.163.8.144/28,no-resolve
+IP-CIDR,4.172.7.153/32,no-resolve
+IP-CIDR,4.186.157.192/28,no-resolve
+IP-CIDR,4.187.247.160/28,no-resolve
+IP-CIDR,4.195.217.80/28,no-resolve
+IP-CIDR,4.196.32.112/28,no-resolve
+IP-CIDR,4.207.215.240/28,no-resolve
+IP-CIDR,4.208.26.193/32,no-resolve
+IP-CIDR,4.208.26.196/32,no-resolve
+IP-CIDR,4.208.26.197/32,no-resolve
+IP-CIDR,4.208.26.198/32,no-resolve
+IP-CIDR,4.208.26.200/32,no-resolve
+IP-CIDR,4.208.26.201/32,no-resolve
+IP-CIDR,4.209.111.112/28,no-resolve
+IP-CIDR,4.209.112.0/28,no-resolve
+IP-CIDR,4.225.11.192/32,no-resolve
+IP-CIDR,4.225.11.194/32,no-resolve
+IP-CIDR,4.225.11.196/32,no-resolve
+IP-CIDR,4.225.11.199/32,no-resolve
+IP-CIDR,4.225.11.200/32,no-resolve
+IP-CIDR,4.225.11.201/32,no-resolve
+IP-CIDR,4.225.187.240/28,no-resolve
+IP-CIDR,4.225.189.240/28,no-resolve
+IP-CIDR,4.228.31.144/32,no-resolve
+IP-CIDR,4.228.31.145/32,no-resolve
+IP-CIDR,4.228.31.149/32,no-resolve
+IP-CIDR,4.228.31.150/32,no-resolve
+IP-CIDR,4.228.31.152/32,no-resolve
+IP-CIDR,4.228.31.153/32,no-resolve
+IP-CIDR,4.232.238.80/28,no-resolve
+IP-CIDR,4.232.238.192/28,no-resolve
+IP-CIDR,4.232.238.208/28,no-resolve
+IP-CIDR,4.234.31.32/28,no-resolve
+IP-CIDR,4.234.31.128/28,no-resolve
+IP-CIDR,4.234.47.112/28,no-resolve
+IP-CIDR,4.236.95.112/28,no-resolve
+IP-CIDR,4.237.22.32/32,no-resolve
+IP-CIDR,4.237.22.34/32,no-resolve
+IP-CIDR,4.237.22.36/32,no-resolve
+IP-CIDR,4.237.22.38/32,no-resolve
+IP-CIDR,4.237.22.40/32,no-resolve
+IP-CIDR,4.237.22.41/32,no-resolve
+IP-CIDR,4.249.131.160/32,no-resolve
+IP-CIDR,4.249.131.163/32,no-resolve
+IP-CIDR,4.249.131.164/32,no-resolve
+IP-CIDR,4.249.131.166/32,no-resolve
+IP-CIDR,4.249.131.167/32,no-resolve
+IP-CIDR,9.234.98.160/28,no-resolve
+IP-CIDR,9.234.98.176/28,no-resolve
+IP-CIDR,9.234.105.0/28,no-resolve
+IP-CIDR,9.234.106.48/28,no-resolve
+IP-CIDR,9.235.28.112/28,no-resolve
+IP-CIDR,9.235.30.16/28,no-resolve
+IP-CIDR,9.235.30.32/28,no-resolve
+IP-CIDR,9.235.83.0/28,no-resolve
+IP-CIDR,9.235.100.0/28,no-resolve
+IP-CIDR,13.107.5.93/32,no-resolve
+IP-CIDR,20.6.7.16/28,no-resolve
+IP-CIDR,20.26.58.32/28,no-resolve
+IP-CIDR,20.26.68.64/28,no-resolve
+IP-CIDR,20.26.156.210/32,no-resolve
+IP-CIDR,20.26.156.211/32,no-resolve
+IP-CIDR,20.26.156.213/32,no-resolve
+IP-CIDR,20.26.156.214/32,no-resolve
+IP-CIDR,20.26.156.215/32,no-resolve
+IP-CIDR,20.26.156.217/32,no-resolve
+IP-CIDR,20.27.163.208/28,no-resolve
+IP-CIDR,20.27.177.113/32,no-resolve
+IP-CIDR,20.27.177.116/32,no-resolve
+IP-CIDR,20.27.177.117/32,no-resolve
+IP-CIDR,20.27.177.118/32,no-resolve
+IP-CIDR,20.27.177.119/32,no-resolve
+IP-CIDR,20.27.177.121/32,no-resolve
+IP-CIDR,20.29.134.17/32,no-resolve
+IP-CIDR,20.29.134.18/32,no-resolve
+IP-CIDR,20.29.134.19/32,no-resolve
+IP-CIDR,20.29.134.22/32,no-resolve
+IP-CIDR,20.29.134.23/32,no-resolve
+IP-CIDR,20.29.134.26/32,no-resolve
+IP-CIDR,20.51.87.64/28,no-resolve
+IP-CIDR,20.64.190.224/28,no-resolve
+IP-CIDR,20.85.130.105/32,no-resolve
+IP-CIDR,20.87.245.0/32,no-resolve
+IP-CIDR,20.87.245.1/32,no-resolve
+IP-CIDR,20.87.245.2/32,no-resolve
+IP-CIDR,20.87.245.4/32,no-resolve
+IP-CIDR,20.87.245.6/32,no-resolve
+IP-CIDR,20.87.245.9/32,no-resolve
+IP-CIDR,20.99.172.64/28,no-resolve
+IP-CIDR,20.169.109.160/28,no-resolve
+IP-CIDR,20.172.24.160/28,no-resolve
+IP-CIDR,20.175.192.146/32,no-resolve
+IP-CIDR,20.175.192.147/32,no-resolve
+IP-CIDR,20.175.192.149/32,no-resolve
+IP-CIDR,20.175.192.150/32,no-resolve
+IP-CIDR,20.199.39.224/32,no-resolve
+IP-CIDR,20.199.39.227/32,no-resolve
+IP-CIDR,20.199.39.228/32,no-resolve
+IP-CIDR,20.199.39.231/32,no-resolve
+IP-CIDR,20.199.39.232/32,no-resolve
+IP-CIDR,20.200.245.241/32,no-resolve
+IP-CIDR,20.200.245.244/32,no-resolve
+IP-CIDR,20.200.245.245/32,no-resolve
+IP-CIDR,20.200.245.247/32,no-resolve
+IP-CIDR,20.200.245.248/32,no-resolve
+IP-CIDR,20.200.245.249/32,no-resolve
+IP-CIDR,20.205.243.160/32,no-resolve
+IP-CIDR,20.205.243.161/32,no-resolve
+IP-CIDR,20.205.243.164/32,no-resolve
+IP-CIDR,20.205.243.166/32,no-resolve
+IP-CIDR,20.205.243.168/32,no-resolve
+IP-CIDR,20.205.243.169/32,no-resolve
+IP-CIDR,20.207.73.81/32,no-resolve
+IP-CIDR,20.207.73.82/32,no-resolve
+IP-CIDR,20.207.73.83/32,no-resolve
+IP-CIDR,20.207.73.85/32,no-resolve
+IP-CIDR,20.207.73.86/32,no-resolve
+IP-CIDR,20.207.73.89/32,no-resolve
+IP-CIDR,20.208.89.80/28,no-resolve
+IP-CIDR,20.208.91.0/28,no-resolve
+IP-CIDR,20.215.35.144/28,no-resolve
+IP-CIDR,20.215.35.160/28,no-resolve
+IP-CIDR,20.215.35.176/28,no-resolve
+IP-CIDR,20.215.35.192/28,no-resolve
+IP-CIDR,20.215.35.208/28,no-resolve
+IP-CIDR,20.217.135.0/32,no-resolve
+IP-CIDR,20.217.135.1/32,no-resolve
+IP-CIDR,20.217.135.4/32,no-resolve
+IP-CIDR,20.217.135.5/32,no-resolve
+IP-CIDR,20.217.135.9/32,no-resolve
+IP-CIDR,20.233.83.145/32,no-resolve
+IP-CIDR,20.233.83.146/32,no-resolve
+IP-CIDR,20.233.83.147/32,no-resolve
+IP-CIDR,20.233.83.148/32,no-resolve
+IP-CIDR,20.233.83.149/32,no-resolve
+IP-CIDR,20.233.83.153/32,no-resolve
+IP-CIDR,20.247.166.64/28,no-resolve
+IP-CIDR,20.250.119.64/32,no-resolve
+IP-CIDR,20.250.119.67/32,no-resolve
+IP-CIDR,20.250.119.68/32,no-resolve
+IP-CIDR,20.250.119.72/32,no-resolve
+IP-CIDR,20.250.119.73/32,no-resolve
+IP-CIDR,20.254.76.112/28,no-resolve
+IP-CIDR,40.78.161.32/28,no-resolve
+IP-CIDR,40.121.125.32/28,no-resolve
+IP-CIDR,40.121.125.128/28,no-resolve
+IP-CIDR,40.121.125.144/28,no-resolve
+IP-CIDR,40.121.125.160/28,no-resolve
+IP-CIDR,40.121.125.176/28,no-resolve
+IP-CIDR,40.121.125.192/28,no-resolve
+IP-CIDR,40.121.125.208/28,no-resolve
+IP-CIDR,48.200.82.112/28,no-resolve
+IP-CIDR,48.202.10.80/28,no-resolve
+IP-CIDR,48.202.91.176/28,no-resolve
+IP-CIDR,48.202.248.32/32,no-resolve
+IP-CIDR,48.202.248.34/32,no-resolve
+IP-CIDR,48.202.248.38/32,no-resolve
+IP-CIDR,48.202.248.39/32,no-resolve
+IP-CIDR,48.202.248.40/32,no-resolve
+IP-CIDR,48.204.201.0/32,no-resolve
+IP-CIDR,48.204.201.2/32,no-resolve
+IP-CIDR,48.204.201.5/32,no-resolve
+IP-CIDR,48.204.201.6/32,no-resolve
+IP-CIDR,48.204.201.9/32,no-resolve
+IP-CIDR,52.0.228.224/32,no-resolve
+IP-CIDR,52.22.155.48/32,no-resolve
+IP-CIDR,52.23.85.212/32,no-resolve
+IP-CIDR,52.140.63.241/32,no-resolve
+IP-CIDR,52.175.140.176/32,no-resolve
+IP-CIDR,57.155.223.240/28,no-resolve
+IP-CIDR,57.166.80.144/28,no-resolve
+IP-CIDR,74.158.248.0/28,no-resolve
+IP-CIDR,74.161.57.176/28,no-resolve
+IP-CIDR,74.161.79.192/28,no-resolve
+IP-CIDR,134.33.86.160/28,no-resolve
+IP-CIDR,134.112.42.64/28,no-resolve
+IP-CIDR,134.112.58.144/28,no-resolve
+IP-CIDR,134.112.58.160/28,no-resolve
+IP-CIDR,134.112.58.176/28,no-resolve
+IP-CIDR,135.234.59.224/28,no-resolve
+IP-CIDR,135.235.149.144/28,no-resolve
+IP-CIDR,138.91.182.224/32,no-resolve
+IP-CIDR,140.82.112.0/20,no-resolve
+IP-CIDR,140.82.112.33/32,no-resolve
+IP-CIDR,140.82.112.34/32,no-resolve
+IP-CIDR,140.82.113.33/32,no-resolve
+IP-CIDR,140.82.113.34/32,no-resolve
+IP-CIDR,140.82.114.33/32,no-resolve
+IP-CIDR,140.82.114.34/32,no-resolve
+IP-CIDR,140.82.121.33/32,no-resolve
+IP-CIDR,140.82.121.34/32,no-resolve
+IP-CIDR,143.55.64.0/20,no-resolve
+IP-CIDR,172.130.18.192/28,no-resolve
+IP-CIDR,172.130.45.112/28,no-resolve
+IP-CIDR,172.130.99.48/28,no-resolve
+IP-CIDR,172.130.153.16/28,no-resolve
+IP-CIDR,172.130.201.80/28,no-resolve
+IP-CIDR,172.131.120.80/28,no-resolve
+IP-CIDR,172.134.53.0/28,no-resolve
+IP-CIDR,172.134.120.128/28,no-resolve
+IP-CIDR,172.139.64.112/28,no-resolve
+IP-CIDR,172.170.1.32/28,no-resolve
+IP-CIDR,172.170.96.144/28,no-resolve
+IP-CIDR,172.182.252.128/32,no-resolve
+IP-CIDR,172.182.252.130/32,no-resolve
+IP-CIDR,172.182.252.133/32,no-resolve
+IP-CIDR,172.182.252.135/32,no-resolve
+IP-CIDR,172.182.252.136/32,no-resolve
+IP-CIDR,172.182.252.137/32,no-resolve
+IP-CIDR,172.184.222.112/28,no-resolve
+IP-CIDR,172.194.155.208/28,no-resolve
+IP-CIDR,172.194.218.192/28,no-resolve
+IP-CIDR,172.213.77.160/28,no-resolve
+IP-CIDR,185.199.108.0/22,no-resolve
+IP-CIDR,185.199.108.153/32,no-resolve
+IP-CIDR,185.199.109.153/32,no-resolve
+IP-CIDR,185.199.110.153/32,no-resolve
+IP-CIDR,185.199.111.153/32,no-resolve
+IP-CIDR,192.30.252.0/22,no-resolve
+IP-CIDR,192.30.252.153/32,no-resolve
+IP-CIDR,192.30.252.154/32,no-resolve
+IP-CIDR,192.30.255.164/31,no-resolve
+IP-CIDR6,2606:50c0::/32,no-resolve
+IP-CIDR6,2606:50c0:8000::153/128,no-resolve
+IP-CIDR6,2606:50c0:8001::153/128,no-resolve
+IP-CIDR6,2606:50c0:8002::153/128,no-resolve
+IP-CIDR6,2606:50c0:8003::153/128,no-resolve
+IP-CIDR6,2a0a:a440::/29,no-resolve
