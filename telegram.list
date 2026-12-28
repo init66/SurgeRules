@@ -1,0 +1,127 @@
+# ============================================================
+#  Telegram 规则集 (Surge RULE-SET)
+#  文件名: telegram.list
+#  目标: 覆盖 Telegram 官方客户端、Web / API、CDN、Telegraph、Fragment 与内置 TON 功能, 防直连泄漏
+#  生成日期: 2026-12-28
+#  最近维护: 2026-12-28
+#  数据来源:
+#    - Telegram 官方 CIDR: https://core.telegram.org/resources/cidr.txt
+#      (2026-12-28 核对; 9 个 IPv4 + 5 个 IPv6, 已全部收录)
+#    - RIPE Stat / RIPE RDAP: AS62041 / AS59930 / AS62014 / AS44907 / AS211157
+#      及其宣告前缀、自有/专用网段 (2026-12-28)
+#    - Telegram 官方源码:
+#      Telegram-iOS/OpenUrl.swift (t.me / telegram.me / telegram.dog)
+#      Telegram-Android/MessagesController.java (DC 回退域 apv3.stel.com)
+#      Telegram Desktop/wallet (fragment.com / toncenter.com) 与 ton_explorer_url.cpp (tonviewer.com)
+#    - 域名与进程名交叉核对: blackmatrix7/ios_rule_script、AdGuard 讨论、
+#      证书透明度 (CertSpotter)、DNS / RDAP 与公开被动数据
+#  规则数: 58 (DOMAIN-SUFFIX 27、IP-CIDR 15、IP-CIDR6 5、IP-ASN 5、PROCESS-NAME 6)
+# ------------------------------------------------------------
+#  用法 (在 Surge [Rule] 中引用, 策略名按需替换):
+#    RULE-SET,telegram.list,PROXY
+#  或本地:
+#    RULE-SET,telegram.list,✈️ Telegram
+#  说明:
+#   - 未使用 DOMAIN-KEYWORD,telegram: telegram.com 是 Gannett 旗下报纸,
+#     telegram.net 及其他含 telegram 的域名多与 Telegram 无关, 且仿冒/第三方站
+#     较多; 本文件只收录可明确归属 Telegram 的域名后缀。
+#   - 主域含 telegram.org / telegram.me / telegram.dog / telegram.space 与短链 t.me;
+#     另含官方 CDN、桌面更新、Telegraph、Telegram X、DC 回退域、开发者平台、
+#     Mini App 内容域、官方邮件域等附属域名。
+#   - Fragment / TON 分组为 Telegram 官方客户端内置功能实际依赖的域名:
+#     fragment.com (Fragment 市场)、ton.org (TON 官网)、toncenter.com (TON API,
+#     官方 Desktop 钱包使用)、tonviewer.com (默认 TON 浏览器)、magic.org
+#     (App 内置 .ton 网站代理, 证书含 *.t.me.magic.org)。该组并非全部由
+#     Telegram Messenger 自有, 如不需要 TON 相关功能可整组删除。
+#   - IP 优先使用官方 cidr.txt 全部网段, 并补入 Telegram 自有/专用 CIDR 与
+#     历史兜底 /32; 社区常见的 91.108.0.0/16、5.28.192.0/18 等过宽网段未采用。
+#   - 所有 IP-CIDR / IP-CIDR6 / IP-ASN 均带 no-resolve, 避免 DNS 解析泄漏。
+#   - 未覆盖 Nicegram / Swiftgram / iMe / Nekogram / Nagram 等第三方客户端;
+#     除上述官方客户端内置依赖外, 不覆盖其他 TON 第三方钱包、Explorer 与 dApp。
+#   - PROCESS-NAME 仅 Surge Mac 生效; macOS 官方客户端进程名为 Telegram,
+#     其余保留 Android / Linux / Windows 标识, Surge iOS 会忽略。
+# ============================================================
+
+# ---------- 核心主域与短链 ----------
+DOMAIN-SUFFIX,telegram.org
+DOMAIN-SUFFIX,telegram.me
+DOMAIN-SUFFIX,telegram.dog
+DOMAIN-SUFFIX,telegram.space
+DOMAIN-SUFFIX,telegram.supply
+DOMAIN-SUFFIX,t.me
+
+# ---------- CDN / 媒体 / 客户端更新 ----------
+DOMAIN-SUFFIX,telegram-cdn.org
+DOMAIN-SUFFIX,cdn-telegram.org
+DOMAIN-SUFFIX,tdesktop.com
+DOMAIN-SUFFIX,telesco.pe
+
+# ---------- Telegraph / 内容托管 ----------
+DOMAIN-SUFFIX,telegra.ph
+DOMAIN-SUFFIX,legra.ph
+DOMAIN-SUFFIX,graph.org
+DOMAIN-SUFFIX,usercontent.dev
+
+# ---------- 开发者平台 / 竞赛 / Telegram X ----------
+DOMAIN-SUFFIX,tg.dev
+DOMAIN-SUFFIX,tx.me
+DOMAIN-SUFFIX,contest.com
+DOMAIN-SUFFIX,contest.dev
+DOMAIN-SUFFIX,quiz.directory
+
+# ---------- 官方附属服务 / 历史短链 / 备用客户端域 ----------
+DOMAIN-SUFFIX,stel.com
+DOMAIN-SUFFIX,telega.one
+DOMAIN-SUFFIX,comments.app
+
+# ---------- Telegram 生态: Fragment / TON（官方客户端内置功能, 非全部自有, 可按需裁剪） ----------
+DOMAIN-SUFFIX,fragment.com
+DOMAIN-SUFFIX,ton.org
+DOMAIN-SUFFIX,toncenter.com
+DOMAIN-SUFFIX,tonviewer.com
+DOMAIN-SUFFIX,magic.org
+
+# ---------- Process Name（仅 Surge Mac 生效; macOS 实际进程名为 Telegram） ----------
+PROCESS-NAME,Telegram
+PROCESS-NAME,Telegram.exe
+PROCESS-NAME,telegram-desktop
+PROCESS-NAME,org.telegram.messenger
+PROCESS-NAME,org.telegram.messenger.beta
+PROCESS-NAME,org.thunderdog.challegram
+
+# ---------- IP-ASN · Telegram 自有 ASN（no-resolve） ----------
+IP-ASN,211157,no-resolve
+IP-ASN,44907,no-resolve
+IP-ASN,59930,no-resolve
+IP-ASN,62014,no-resolve
+IP-ASN,62041,no-resolve
+
+# ---------- IP-CIDR · 官方 cidr.txt（2026-12-28 核对, no-resolve） ----------
+IP-CIDR,91.105.192.0/23,no-resolve
+IP-CIDR,91.108.4.0/22,no-resolve
+IP-CIDR,91.108.8.0/22,no-resolve
+IP-CIDR,91.108.12.0/22,no-resolve
+IP-CIDR,91.108.16.0/22,no-resolve
+IP-CIDR,91.108.20.0/22,no-resolve
+IP-CIDR,91.108.56.0/22,no-resolve
+IP-CIDR,149.154.160.0/20,no-resolve
+IP-CIDR,185.76.151.0/24,no-resolve
+
+# ---------- IP-CIDR · 自有/专用及历史兜底网段（no-resolve） ----------
+# 95.161.64.0/20: RIPE 登记为 TM-SUBNETS, 由 AS62041 宣告
+# 5.28.192.0/21: RIPE 登记为 TELEGRAM-MESSENGER-INFRA-NET
+# 109.239.140.0/24: 历史自有网段 TELEGRAM-NETWORK
+# 以下三条 /32: 官方 cidr.txt 未列出的历史/辅助裸 IP 端点, 保留以防旧连接泄漏
+IP-CIDR,95.161.64.0/20,no-resolve
+IP-CIDR,5.28.192.0/21,no-resolve
+IP-CIDR,109.239.140.0/24,no-resolve
+IP-CIDR,139.59.210.98/32,no-resolve
+IP-CIDR,194.221.250.50/32,no-resolve
+IP-CIDR,196.55.216.167/32,no-resolve
+
+# ---------- IP-CIDR6 · 官方 cidr.txt（2026-12-28 核对, no-resolve） ----------
+IP-CIDR6,2001:67c:4e8::/48,no-resolve
+IP-CIDR6,2001:b28:f23c::/48,no-resolve
+IP-CIDR6,2001:b28:f23d::/48,no-resolve
+IP-CIDR6,2001:b28:f23f::/48,no-resolve
+IP-CIDR6,2a0a:f280::/32,no-resolve

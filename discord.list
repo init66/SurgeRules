@@ -1,0 +1,134 @@
+# =====================================================================
+#  Discord 服务 Surge 规则集
+#  文件名: discord.list
+#  生成日期: 2026-12-28
+#  最近维护: 2026-12-28
+#  规则总数: 48
+#  规则构成: DOMAIN-SUFFIX 34、DOMAIN-KEYWORD 1、IP-CIDR 11、IP-CIDR6 2
+#
+#  数据来源:
+#   - 域名: blackmatrix7/ios_rule_script Discord 清单（上游 2025-06-06）
+#           https://github.com/blackmatrix7/ios_rule_script
+#           + v2fly/domain-list-community (data/discord)
+#           + Delitefully/DiscordLists (domains.md)
+#           + 逐条 DNS / RDAP 与归属核实 (2026-12-28)
+#   - IP:   Discord Inc. 与 Discord Netherlands B.V. 在 RIPE 的 5 个分配
+#           (经 RIPE RDAP/WHOIS 核对)
+#           + 2026 年 Discord 语音迁移至 Cloudflare 的观测网段
+#           + 2026-12 实测仍承载语音的 Google Cloud 网段
+#
+#  用法 (在 Surge 配置 [Rule] 段):
+#      RULE-SET,discord.list,💬 Discord
+#  建议将 💬 Discord 指向代理策略组。
+#
+#  说明:
+#   - DOMAIN-SUFFIX 覆盖 Discord 主域、旧版域名、API/Gateway、CDN、
+#     媒体代理、邀请/礼物/模板短链、语音信令、活动/Quest、状态页、
+#     官方商店、支持页面与历史彩蛋域名。
+#   - discord.fr 由 Discord Netherlands B.V. 官方注册，单独收录；
+#     discord.app（第三方停放并跳转 discord.com/app）与 discordquests.com
+#     （2026-07 被第三方重新注册、现为 Afternic 停放）不列为官方后缀，
+#     仅会被 DOMAIN-KEYWORD,discord 兜底匹配。
+#   - DOMAIN-KEYWORD,discord 为兜底，防止新增子域/新产品泄漏；也会命中
+#     discord.me / discord.io / discord.app / discordquests.com 等第三方域名，
+#     按需删除。
+#   - Discord 在 RIPE 共有 5 个分配：Discord Inc. 的 66.22.192.0/18、
+#     195.62.89.0/24、2a0e:5940::/29；Discord Netherlands B.V. 的
+#     188.244.120.0/24、2a11:4cc0::/29。其中 195.62.89.0/24、
+#     188.244.120.0/24、2a11:4cc0::/29 当前未宣告，为防启用后泄漏一并收录。
+#   - 66.22.192.0/18 的 IPv4 子段由 AS49544 (i3D.net) / Google AS 宣告，
+#     2a0e:5940::/29 当前由 AS49544 宣告 /44 子段。Discord 无自有 ASN，
+#     故不写 IP-ASN，避免误伤 i3D.net / Google 的其他客户。
+#   - 语音/视频：2026 年约 80% 已迁移到 Cloudflare（观测到 104.29.0.0/16，
+#     另 162.159.128.0/19 承载 Discord HTTP/CDN 边缘与语音媒体）；其余仍在
+#     Google Cloud，2026-12 实测 584 个语音 IP 分布于 34.0.0.0/16、
+#     34.4.0.0/16、35.213.0.0/16、35.215.0.0/16、35.216.0.0/16、
+#     35.217.0.0/16，故按此 6 个 /16 兜底。
+#   - 历史 i3D.net 语音网段（138.128.136.0/21、5.200.14.128/25）在 2026-12
+#     实测语音 IP 中已不再出现（Discord 亦称 2025-12 已关闭最后一个
+#     bare-metal POP），故不再收录。
+#   - Cloudflare 与 Google Cloud 均为共享基础设施网段，已在各分组注明，可按需
+#     裁剪。同时使用 google.list 时，其 IP-CIDR / IP-ASN 规则也会匹配这些 GCP
+#     语音网段（但会命中 Google 策略），请按主配置的匹配顺序取舍。
+#   - 如所在区域 Cloudflare 语音仍漏匹配，可将 104.29.0.0/16 放宽为 Cloudflare
+#     anycast 104.16.0.0/12（会匹配大量其他 Cloudflare 流量，不建议默认开启）。
+#   - IPv6 仅覆盖 Discord 自有分配；Cloudflare / Google 的共享 IPv6 大段未纳入。
+#   - 所有 IP 规则均带 no-resolve，避免 DNS 解析泄漏。
+# =====================================================================
+
+# ---------- DOMAIN-SUFFIX · 核心主域 / API / Gateway / CDN / 媒体 (17) ----------
+DOMAIN-SUFFIX,dis.gd
+DOMAIN-SUFFIX,discord.co
+DOMAIN-SUFFIX,discord.com
+DOMAIN-SUFFIX,discord.design
+DOMAIN-SUFFIX,discord.dev
+DOMAIN-SUFFIX,discord.fr
+DOMAIN-SUFFIX,discord.gg
+DOMAIN-SUFFIX,discord.gift
+DOMAIN-SUFFIX,discord.gifts
+DOMAIN-SUFFIX,discord.media
+DOMAIN-SUFFIX,discord.new
+DOMAIN-SUFFIX,discord.store
+DOMAIN-SUFFIX,discord.tools
+DOMAIN-SUFFIX,discordapp.com
+DOMAIN-SUFFIX,discordapp.io
+DOMAIN-SUFFIX,discordapp.net
+DOMAIN-SUFFIX,discordcdn.com
+
+# ---------- DOMAIN-SUFFIX · 活动 / Quest / 状态 / 商店 / 相关服务 (10) ----------
+DOMAIN-SUFFIX,daveprotocol.com
+DOMAIN-SUFFIX,discord-activities.com
+DOMAIN-SUFFIX,discordactivities.com
+DOMAIN-SUFFIX,discordmerch.com
+DOMAIN-SUFFIX,discordpartygames.com
+DOMAIN-SUFFIX,discordsays.com
+DOMAIN-SUFFIX,discordsez.com
+DOMAIN-SUFFIX,discordstatus.com
+DOMAIN-SUFFIX,discordvibeapps.com
+DOMAIN-SUFFIX,vibeyard.tools
+
+# ---------- DOMAIN-SUFFIX · 支持 / 历史 / 彩蛋 / 附件上传 (7) ----------
+DOMAIN-SUFFIX,airhorn.solutions
+DOMAIN-SUFFIX,airhornbot.com
+DOMAIN-SUFFIX,bigbeans.solutions
+DOMAIN-SUFFIX,discord-attachments-uploads-prd.storage.googleapis.com
+DOMAIN-SUFFIX,discordapp.page.link
+DOMAIN-SUFFIX,hammerandchisel.ssl.zendesk.com
+DOMAIN-SUFFIX,watchanimeattheoffice.com
+
+# ---------- DOMAIN-KEYWORD · 关键词兜底 (1) ----------
+# 匹配任何含 "discord" 的域名，防止新增子域/新产品泄漏；
+# 会同时命中 discord.me / discord.io / discord.app / discordquests.com 等第三方域名，可按需删除。
+DOMAIN-KEYWORD,discord
+
+# ---------- IP-CIDR · Discord 自有 IPv4 分配 (3) ----------
+# RIPE: US-DISCORD1-20000919（Discord Inc.），由 AS49544 / Google AS 宣告子段
+IP-CIDR,66.22.192.0/18,no-resolve
+# RIPE: US-DISCORD1-20221116（Discord Inc.，当前未宣告）
+IP-CIDR,195.62.89.0/24,no-resolve
+# RIPE: NL-DISCORD-20210927（Discord Netherlands B.V.，当前未宣告）
+IP-CIDR,188.244.120.0/24,no-resolve
+
+# ---------- IP-CIDR · Cloudflare 语音/视频网段 (2) ----------
+# 104.29.0.0/16 自 2026-04-29 起承载 Discord 语音/视频；
+# 162.159.128.0/19 同时承载 Discord HTTP/CDN 边缘与语音媒体。
+# 共享 Cloudflare 网段，会匹配其他 Cloudflare 客户，按需裁剪。
+IP-CIDR,104.29.0.0/16,no-resolve
+IP-CIDR,162.159.128.0/19,no-resolve
+
+# ---------- IP-CIDR · Google Cloud 语音/视频网段 (6) ----------
+# 2026-12 实测仍承载 Discord 语音的 GCP 网段（584 个解析 IP 全部落在此 6 个 /16）。
+# 共享 Google Cloud 网段，会匹配其他 GCP 客户，按需裁剪；
+# 同时使用 google.list 时注意匹配顺序，否则这些语音 IP 会命中 Google 策略。
+IP-CIDR,34.0.0.0/16,no-resolve
+IP-CIDR,34.4.0.0/16,no-resolve
+IP-CIDR,35.213.0.0/16,no-resolve
+IP-CIDR,35.215.0.0/16,no-resolve
+IP-CIDR,35.216.0.0/16,no-resolve
+IP-CIDR,35.217.0.0/16,no-resolve
+
+# ---------- IP-CIDR6 · Discord 自有 IPv6 分配 (2) ----------
+# RIPE: US-DISCORD1-20220203（Discord Inc.），当前由 AS49544 宣告 /44 子段
+IP-CIDR6,2a0e:5940::/29,no-resolve
+# RIPE: NL-DISCORD-20210927（Discord Netherlands B.V.，当前未宣告）
+IP-CIDR6,2a11:4cc0::/29,no-resolve
